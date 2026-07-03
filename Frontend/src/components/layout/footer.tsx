@@ -3,6 +3,7 @@ import { SUPPORT_MAILTO_HREF } from '../../constants/support'
 import { landingFooterContent } from '../../placeholder/landing-content'
 import { ROUTES } from '../../routes/paths'
 import { cn } from '../../lib/utils'
+import { SangiraLogo } from '../ui/sangira-logo'
 
 const footerLinkClassName = 'text-body hover:text-primary text-sm transition-colors'
 
@@ -24,11 +25,8 @@ export function Footer({ className }: FooterProps) {
   return (
     <footer className={cn('border-t border-border bg-cream', className)}>
       <div className="mx-auto flex max-w-7xl flex-col items-center gap-6 px-4 py-10 text-center sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:text-left lg:px-8">
-        <Link
-          to={ROUTES.HOME}
-          className="text-primary font-display text-lg font-bold"
-        >
-          {landingFooterContent.brand}
+        <Link to={ROUTES.HOME} className="inline-flex items-center">
+          <SangiraLogo size="nav" />
         </Link>
 
         <nav aria-label="Footer">

@@ -8,6 +8,7 @@ import { donorDashboardContent } from '../../placeholder/donor-dashboard-content
 import { ROUTES } from '../../routes/paths'
 import { useAuth } from '../../auth'
 import { ParticipantActionLink } from '../participant/participant-action-control'
+import { SangiraLogo } from '../ui/sangira-logo'
 import { VerifiedBadge } from '../ui/verified-badge'
 import { AvatarMenu } from './avatar-menu'
 import { DonorNotificationsBell } from './donor-notifications-bell'
@@ -112,9 +113,10 @@ export function DonorTopNav({ className }: DonorTopNavProps) {
                 className="fixed inset-y-0 left-0 z-50 flex w-full max-w-xs flex-col gap-6 bg-white px-6 py-8 shadow-lg focus:outline-none lg:hidden"
               >
                 <div className="flex items-center justify-between">
-                  <Dialog.Title className="text-charcoal font-display text-lg font-bold">
+                  <Dialog.Title className="sr-only">
                     {donorDashboardContent.topNav.brand}
                   </Dialog.Title>
+                  <SangiraLogo size="nav" />
                   <Dialog.Close asChild>
                     <button
                       type="button"
@@ -135,9 +137,9 @@ export function DonorTopNav({ className }: DonorTopNavProps) {
 
           <Link
             to={ROUTES.DONOR_DASHBOARD}
-            className="text-primary font-display shrink-0 text-lg font-bold sm:text-xl"
+            className="inline-flex shrink-0 items-center"
           >
-            {donorDashboardContent.topNav.brand}
+            <SangiraLogo size="nav" />
           </Link>
         </div>
 

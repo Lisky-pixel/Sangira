@@ -4,6 +4,7 @@ import { headerMinimalContent } from '../../placeholder/register-content'
 import { pendingVerificationContent } from '../../placeholder/pending-verification-content'
 import { ROUTES } from '../../routes/paths'
 import { cn } from '../../lib/utils'
+import { SangiraLogo } from '../ui/sangira-logo'
 
 const supportLinkClassName =
   'text-body hover:text-primary text-sm transition-colors'
@@ -24,11 +25,8 @@ export function HeaderMinimal({
   return (
     <header className={cn('border-b border-border bg-cream', className)}>
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8">
-        <Link
-          to={ROUTES.HOME}
-          className="text-primary font-display shrink-0 text-lg font-bold sm:text-xl"
-        >
-          {headerMinimalContent.brand}
+        <Link to={ROUTES.HOME} className="inline-flex shrink-0 items-center">
+          <SangiraLogo size="nav" />
         </Link>
 
         {variant === 'authed' ? (

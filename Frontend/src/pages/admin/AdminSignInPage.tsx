@@ -7,6 +7,7 @@ import {
   useAuth,
 } from '../../auth'
 import { PasswordField, TextField } from '../../components/form'
+import { SangiraLogo } from '../../components/ui/sangira-logo'
 import { Button } from '../../components/ui/button'
 import { ADMIN_ROLE } from '../../constants/portal-roles'
 import {
@@ -83,9 +84,7 @@ function AdminSignInForm() {
     <FormProvider {...methods}>
       <form className="flex flex-col" onSubmit={handleSubmit} noValidate>
         <div className="mb-6 flex items-center justify-center gap-2">
-          <span className="text-primary font-display text-2xl font-bold">
-            {adminSignInContent.brand}
-          </span>
+          <SangiraLogo size="lg" />
           <span className="bg-sand text-body rounded-full px-2.5 py-1 text-[10px] font-semibold tracking-wide uppercase">
             {adminSignInContent.badge}
           </span>

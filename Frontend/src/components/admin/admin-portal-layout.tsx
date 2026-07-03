@@ -3,6 +3,7 @@ import { Menu, X } from 'lucide-react'
 import { useState } from 'react'
 import { Outlet } from 'react-router'
 import { adminPortalContent } from '../../placeholder/admin-portal-content'
+import { SangiraLogo } from '../ui/sangira-logo'
 import { AdminVerificationProvider } from '../../realtime/admin-verification-provider'
 import { AdminPlatformSettingsProvider } from '../../realtime/admin-platform-settings-provider'
 import { AdminSidebar } from './admin-sidebar'
@@ -53,12 +54,12 @@ export function AdminPortalLayout() {
               </Dialog.Content>
             </Dialog.Portal>
           </Dialog.Root>
-          <span className="text-primary font-display text-lg font-bold">
-            {adminPortalContent.lockup.brand}
-          </span>
-          <span className="bg-sand text-body rounded-full px-2 py-0.5 text-[10px] font-semibold tracking-wide uppercase">
-            {adminPortalContent.lockup.badge}
-          </span>
+          <div className="flex items-center gap-2">
+            <SangiraLogo size="nav" />
+            <span className="bg-sand text-body rounded-full px-2 py-0.5 text-[10px] font-semibold tracking-wide uppercase">
+              {adminPortalContent.lockup.badge}
+            </span>
+          </div>
         </header>
 
         <main className="flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">

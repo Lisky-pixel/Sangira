@@ -8,6 +8,7 @@ import { ngoPortalContent } from '../../placeholder/ngo-browse-content'
 import { ROUTES } from '../../routes/paths'
 import { useAuth } from '../../auth'
 import { VerifiedBadge } from '../ui/verified-badge'
+import { SangiraLogo } from '../ui/sangira-logo'
 import { AvatarMenu } from '../donor/avatar-menu'
 import { DonorNotificationsBell } from '../donor/donor-notifications-bell'
 
@@ -115,9 +116,10 @@ export function NgoTopNav({ className }: NgoTopNavProps) {
                 className="fixed inset-y-0 left-0 z-50 flex w-full max-w-xs flex-col gap-6 bg-white px-6 py-8 shadow-lg focus:outline-none lg:hidden"
               >
                 <div className="flex items-center justify-between">
-                  <Dialog.Title className="text-charcoal font-display text-lg font-bold">
+                  <Dialog.Title className="sr-only">
                     {ngoPortalContent.topNav.brand}
                   </Dialog.Title>
+                  <SangiraLogo size="nav" />
                   <Dialog.Close asChild>
                     <button
                       type="button"
@@ -141,9 +143,9 @@ export function NgoTopNav({ className }: NgoTopNavProps) {
 
           <Link
             to={ROUTES.NGO_DASHBOARD}
-            className="text-primary font-display shrink-0 text-lg font-bold sm:text-xl"
+            className="inline-flex shrink-0 items-center"
           >
-            {ngoPortalContent.topNav.brand}
+            <SangiraLogo size="nav" />
           </Link>
         </div>
 

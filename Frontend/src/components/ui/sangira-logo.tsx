@@ -3,25 +3,15 @@ import { cn } from '../../lib/utils'
 
 /**
  * Horizontal wordmark centered in a square PNG with transparent padding.
- * Render the asset taller than the layout box and clip in a fixed-height
- * container so the visible logo reads at nav scale without growing headers.
+ * Render tall for legibility; negative horizontal margin trims side padding.
  */
-const LOGO_SIZE = {
-  nav: {
-    container: 'h-8',
-    image: 'h-14 -mx-1.5',
-  },
-  lg: {
-    container: 'h-10',
-    image: 'h-[3.75rem] -mx-2',
-  },
-  xl: {
-    container: 'h-14 sm:h-16',
-    image: 'h-24 -mx-2 sm:h-28',
-  },
+const LOGO_IMAGE_CLASS = {
+  nav: 'h-[5.5rem] -mx-3',
+  lg: 'h-32 -mx-4',
+  xl: 'h-40 -mx-4 sm:h-44',
 } as const
 
-type SangiraLogoSize = keyof typeof LOGO_SIZE
+type SangiraLogoSize = keyof typeof LOGO_IMAGE_CLASS
 
 type SangiraLogoProps = {
   className?: string
@@ -29,13 +19,10 @@ type SangiraLogoProps = {
 }
 
 export function SangiraLogo({ className, size = 'nav' }: SangiraLogoProps) {
-  const layout = LOGO_SIZE[size]
-
   return (
     <span
       className={cn(
-        'inline-flex shrink-0 items-center justify-center overflow-hidden leading-none',
-        layout.container,
+        'inline-flex shrink-0 items-center leading-none',
         className,
       )}
     >
@@ -45,7 +32,7 @@ export function SangiraLogo({ className, size = 'nav' }: SangiraLogoProps) {
         draggable={false}
         className={cn(
           'w-auto max-w-none object-contain object-center',
-          layout.image,
+          LOGO_IMAGE_CLASS[size],
         )}
       />
     </span>

@@ -1,14 +1,10 @@
 import sangiraLogo from '../../assets/sangira-logo.png'
 import { cn } from '../../lib/utils'
 
-/**
- * Horizontal wordmark centered in a square PNG with transparent padding.
- * Render tall for legibility; negative horizontal margin trims side padding.
- */
 const LOGO_IMAGE_CLASS = {
-  nav: 'h-[5.5rem] -mx-3',
-  lg: 'h-32 -mx-4',
-  xl: 'h-40 -mx-4 sm:h-44',
+  nav: 'h-10',
+  lg: 'h-12',
+  xl: 'h-14 sm:h-16',
 } as const
 
 type SangiraLogoSize = keyof typeof LOGO_IMAGE_CLASS
@@ -30,10 +26,7 @@ export function SangiraLogo({ className, size = 'nav' }: SangiraLogoProps) {
         src={sangiraLogo}
         alt="Sangira"
         draggable={false}
-        className={cn(
-          'w-auto max-w-none object-contain object-center',
-          LOGO_IMAGE_CLASS[size],
-        )}
+        className={cn('w-auto object-contain', LOGO_IMAGE_CLASS[size])}
       />
     </span>
   )

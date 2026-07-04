@@ -339,7 +339,7 @@ export function AdminUsersPage() {
                   activeUser.id,
                   payload,
                 ),
-              adminUsersContent.toast.revoked(activeUser.organisationName),
+              adminUsersContent.toast.revoked,
             )
           }
         />
@@ -358,7 +358,7 @@ export function AdminUsersPage() {
               activeUser.id,
               ADMIN_USER_ACTION.RESTORE_VERIFICATION,
               () => adminPortalService.restoreUserVerification(activeUser.id),
-              adminUsersContent.toast.restored(activeUser.organisationName),
+              adminUsersContent.toast.restored,
             )
           }
         />

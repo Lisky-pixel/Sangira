@@ -134,13 +134,10 @@ export const adminUsersContent = {
   toast: {
     flagged: (org: string) => `${org} flagged.`,
     unflagged: (org: string) => `${org} unflagged.`,
-    suspended: (org: string) => `${org} suspended — notification email sent.`,
-    reactivated: (org: string) =>
-      `${org} reactivated — notification email sent.`,
-    revoked: (org: string) =>
-      `${org} verification revoked — notification email sent.`,
-    restored: (org: string) =>
-      `${org} verification restored — confirmation email sent.`,
+    suspended: (org: string) => `${org} suspended.`,
+    reactivated: (org: string) => `${org} reactivated.`,
+    revoked: 'Verification revoked',
+    restored: 'Verification restored',
     actionError: 'Could not complete this action. Please try again.',
     conflict: (message: string) => message,
   },

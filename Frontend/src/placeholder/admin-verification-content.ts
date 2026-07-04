@@ -109,13 +109,12 @@ export const adminVerificationContent = {
     reasonRequired: 'Select a reason before rejecting.',
   },
   toast: {
-    approved: (org: string) => `${org} approved — confirmation EMAIL sent.`,
-    rejected: (org: string) => `${org} rejected — notification EMAIL sent.`,
+    approved: 'Verification approved',
+    rejected: 'Verification rejected',
     conflict: (message: string) => message,
     approveError: 'Could not approve this application. Please try again.',
     rejectError: 'Could not reject this application. Please try again.',
-    restored: (org: string) =>
-      `${org} verification restored — confirmation email sent.`,
+    restored: 'Verification restored',
     restoreError: 'Could not restore verification. Please try again.',
   },
   reasonOptions: [

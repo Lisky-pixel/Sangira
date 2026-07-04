@@ -226,16 +226,14 @@ export function VerificationReviewPanel({
     try {
       const result =
         await adminPortalService.approveVerification(applicationId)
-      toast.success(
-        adminVerificationContent.toast.approved(detail.organisationName),
-      )
+      toast.success(adminVerificationContent.toast.approved)
       onDecision(result)
       onOpenChange(false)
     } catch (error) {
       const handled = await handleConflict(
         error,
         'approve',
-        adminVerificationContent.toast.approved(detail.organisationName),
+        adminVerificationContent.toast.approved,
       )
       if (!handled) {
         toast.error(adminVerificationContent.toast.approveError)
@@ -260,9 +258,7 @@ export function VerificationReviewPanel({
         applicationId,
         payload,
       )
-      toast.success(
-        adminVerificationContent.toast.rejected(detail.organisationName),
-      )
+      toast.success(adminVerificationContent.toast.rejected)
       onDecision(result)
       onOpenChange(false)
       setRejectOpen(false)
@@ -270,7 +266,7 @@ export function VerificationReviewPanel({
       const handled = await handleConflict(
         error,
         'reject',
-        adminVerificationContent.toast.rejected(detail.organisationName),
+        adminVerificationContent.toast.rejected,
       )
       if (!handled) {
         toast.error(adminVerificationContent.toast.rejectError)
@@ -290,9 +286,7 @@ export function VerificationReviewPanel({
       await adminPortalService.restoreUserVerification(applicationId)
       const application =
         await adminPortalService.getVerificationDetail(applicationId)
-      toast.success(
-        adminVerificationContent.toast.restored(detail.organisationName),
-      )
+      toast.success(adminVerificationContent.toast.restored)
       setDetail(application)
       setLoadState('ready')
       setRestoreConfirmOpen(false)

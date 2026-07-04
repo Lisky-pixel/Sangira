@@ -4,9 +4,14 @@ import { COOKIE_NAMES, COOKIE_PATHS } from '../constants/auth.js'
 import { accessTokenMaxAgeMs, refreshTokenMaxAgeMs } from './duration.js'
 
 function baseCookieOptions(): CookieOptions {
+  const isProduction = config.NODE_ENV === 'production'
+
+  // Split-domain deploys (e.g. Vercel → Render) require SameSite=None + Secure on
+  // every auth cookie so credentialed cross-site HTTP and Socket.io handshakes
+  // receive sangira_access_token consistently.
   const options: CookieOptions = {
-    secure: config.COOKIE_SECURE,
-    sameSite: config.COOKIE_SAMESITE,
+    secure: isProduction ? true : config.COOKIE_SECURE,
+    sameSite: isProduction ? 'none' : config.COOKIE_SAMESITE,
   }
 
   if (config.COOKIE_DOMAIN) {

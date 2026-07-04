@@ -118,6 +118,32 @@ function flushRefreshQueue(error?: unknown) {
   queue.forEach(({ resolve }) => resolve())
 }
 
+/** Shared access-token refresh used by axios 401 recovery and Socket.io auth recovery. */
+export async function refreshAuthSession(): Promise<void> {
+  if (isRefreshing) {
+    return new Promise<void>((resolve, reject) => {
+      refreshQueue.push({
+        resolve: () => resolve(),
+        reject,
+      })
+    })
+  }
+
+  isRefreshing = true
+
+  try {
+    await apiClient.post('/auth/refresh', {}, { skipAuthRefresh: true })
+    flushRefreshQueue()
+  } catch (refreshError) {
+    flushRefreshQueue(refreshError)
+    clearCsrfToken()
+    onAuthFailure?.()
+    throw refreshError
+  } finally {
+    isRefreshing = false
+  }
+}
+
 function shouldAttemptRefresh(config: RequestConfig, error: AxiosError) {
   if (config.skipAuthRefresh || config._authRetry) {
     return false
@@ -194,29 +220,13 @@ apiClient.interceptors.response.use(
     }
 
     if (shouldAttemptRefresh(config, error)) {
-      if (isRefreshing) {
-        return new Promise((resolve, reject) => {
-          refreshQueue.push({
-            resolve: () => resolve(apiClient(config)),
-            reject,
-          })
-        })
-      }
-
-      isRefreshing = true
       config._authRetry = true
 
       try {
-        await apiClient.post('/auth/refresh', {}, { skipAuthRefresh: true })
-        flushRefreshQueue()
+        await refreshAuthSession()
         return apiClient(config)
       } catch (refreshError) {
-        flushRefreshQueue(refreshError)
-        clearCsrfToken()
-        onAuthFailure?.()
         throw normalizeAxiosError(refreshError as AxiosError<ApiEnvelope<unknown>>)
-      } finally {
-        isRefreshing = false
       }
     }
 

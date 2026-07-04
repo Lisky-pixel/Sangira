@@ -2,6 +2,7 @@ import * as Dialog from '@radix-ui/react-dialog'
 import { Menu, X } from 'lucide-react'
 import { useState } from 'react'
 import { Outlet } from 'react-router'
+import { useAdminSessionRefresh } from '../../hooks/use-admin-session-refresh'
 import { adminPortalContent } from '../../placeholder/admin-portal-content'
 import { SangiraLogo } from '../ui/sangira-logo'
 import { AdminVerificationProvider } from '../../realtime/admin-verification-provider'
@@ -10,6 +11,7 @@ import { AdminSidebar } from './admin-sidebar'
 
 export function AdminPortalLayout() {
   const [mobileOpen, setMobileOpen] = useState(false)
+  useAdminSessionRefresh()
 
   return (
     <AdminVerificationProvider>

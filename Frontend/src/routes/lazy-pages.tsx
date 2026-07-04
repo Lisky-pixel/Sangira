@@ -1,13 +1,9 @@
-import {
-  lazy,
-  Suspense,
-  type ComponentType,
-  type ReactNode,
-} from 'react'
+import { Suspense, type ComponentType, type ReactNode } from 'react'
 import { RoutePageFallback } from '../components/layout/route-page-fallback'
+import { lazyWithRetry } from '../lib/lazy-with-retry'
 
 function lazyPage(factory: () => Promise<{ default: ComponentType }>) {
-  const LazyComponent = lazy(factory)
+  const LazyComponent = lazyWithRetry(factory)
 
   return function LazyRoutePage() {
     return (

@@ -1,9 +1,10 @@
 import * as Dialog from '@radix-ui/react-dialog'
 import { AlertTriangle, X } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
-  VERIFICATION_ERROR_CODES,
-} from '../../constants/admin-verification'
+  resolveVerificationIdempotentConflict,
+  type VerificationReviewIntent,
+} from '../../lib/admin-idempotent-conflict'
 import { VERIFICATION_STATUS } from '../../constants/verification-status'
 import { useAdminPlatformSettings } from '../../hooks/use-admin-platform-settings'
 import { formatSubmittedDateTime } from '../../lib/format-verification-date'
@@ -105,6 +106,7 @@ export function VerificationReviewPanel({
   const [rejectOpen, setRejectOpen] = useState(false)
   const [restoreConfirmOpen, setRestoreConfirmOpen] = useState(false)
   const [submitting, setSubmitting] = useState(false)
+  const inFlightRef = useRef(false)
 
   useEffect(() => {
     if (!open || !applicationId) {
@@ -176,31 +178,50 @@ export function VerificationReviewPanel({
     )
   }
 
-  const handleConflict = (error: unknown) => {
-    if (
-      error instanceof ApiError &&
-      error.code === VERIFICATION_ERROR_CODES.ALREADY_HANDLED
-    ) {
-      toast.error(adminVerificationContent.toast.conflict(error.message))
-      if (applicationId && open) {
-        void adminPortalService.getVerificationDetail(applicationId).then(
-          (application) => {
-            setDetail(application)
-            setLoadState('ready')
-          },
-          () => {
-            setLoadState('error')
-          },
-        )
-      }
+  const handleConflict = async (
+    error: unknown,
+    intent: VerificationReviewIntent,
+    successToast: string,
+  ): Promise<boolean> => {
+    const outcome = await resolveVerificationIdempotentConflict(error, {
+      applicationId: applicationId!,
+      intent,
+    })
+
+    if (outcome.kind === 'unhandled') {
+      return false
+    }
+
+    if (outcome.kind === 'success') {
+      toast.success(successToast)
+      onDecision(outcome.value)
+      onOpenChange(false)
       return true
     }
-    return false
+
+    toast.error(
+      adminVerificationContent.toast.conflict(
+        error instanceof ApiError ? error.message : '',
+      ),
+    )
+    if (applicationId && open) {
+      void adminPortalService.getVerificationDetail(applicationId).then(
+        (application) => {
+          setDetail(application)
+          setLoadState('ready')
+        },
+        () => {
+          setLoadState('error')
+        },
+      )
+    }
+    return true
   }
 
   const handleApprove = async () => {
-    if (!applicationId || !detail) return
+    if (!applicationId || !detail || inFlightRef.current) return
 
+    inFlightRef.current = true
     setSubmitting(true)
     try {
       const result =
@@ -211,10 +232,16 @@ export function VerificationReviewPanel({
       onDecision(result)
       onOpenChange(false)
     } catch (error) {
-      if (!handleConflict(error)) {
+      const handled = await handleConflict(
+        error,
+        'approve',
+        adminVerificationContent.toast.approved(detail.organisationName),
+      )
+      if (!handled) {
         toast.error(adminVerificationContent.toast.approveError)
       }
     } finally {
+      inFlightRef.current = false
       setSubmitting(false)
       setApproveConfirmOpen(false)
     }
@@ -224,8 +251,9 @@ export function VerificationReviewPanel({
     reasonCode: import('../../constants/verification-reject-reasons').VerificationRejectReasonCode
     details?: string
   }) => {
-    if (!applicationId || !detail) return
+    if (!applicationId || !detail || inFlightRef.current) return
 
+    inFlightRef.current = true
     setSubmitting(true)
     try {
       const result = await adminPortalService.rejectVerification(
@@ -239,17 +267,24 @@ export function VerificationReviewPanel({
       onOpenChange(false)
       setRejectOpen(false)
     } catch (error) {
-      if (!handleConflict(error)) {
+      const handled = await handleConflict(
+        error,
+        'reject',
+        adminVerificationContent.toast.rejected(detail.organisationName),
+      )
+      if (!handled) {
         toast.error(adminVerificationContent.toast.rejectError)
       }
     } finally {
+      inFlightRef.current = false
       setSubmitting(false)
     }
   }
 
   const handleRestore = async () => {
-    if (!applicationId || !detail) return
+    if (!applicationId || !detail || inFlightRef.current) return
 
+    inFlightRef.current = true
     setSubmitting(true)
     try {
       await adminPortalService.restoreUserVerification(applicationId)
@@ -269,6 +304,7 @@ export function VerificationReviewPanel({
         toast.error(adminVerificationContent.toast.restoreError)
       }
     } finally {
+      inFlightRef.current = false
       setSubmitting(false)
     }
   }

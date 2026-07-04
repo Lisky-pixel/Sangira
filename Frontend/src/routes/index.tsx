@@ -60,6 +60,7 @@ import {
   TransferReceiptPage,
   VerificationApprovedPage,
 } from './lazy-pages'
+import { RouteErrorBoundary } from '../components/layout/route-error-boundary'
 import { COMING_SOON_PATHS, ROUTES } from './paths'
 
 export const router = createBrowserRouter([
@@ -69,6 +70,7 @@ export const router = createBrowserRouter([
         <Outlet />
       </AuthProvider>
     ),
+    errorElement: <RouteErrorBoundary />,
     children: [
       {
         path: ROUTES.HOME,

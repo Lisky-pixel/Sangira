@@ -4,17 +4,24 @@ export class ApiError extends Error {
   readonly code: string
   readonly fields?: Record<string, string>
   readonly status?: number
+  /** Set when a mutating request was retried after token refresh and returned 409 */
+  readonly afterAuthRetryConflict?: boolean
 
   constructor(
     message: string,
     code: string,
-    options?: { fields?: Record<string, string>; status?: number },
+    options?: {
+      fields?: Record<string, string>
+      status?: number
+      afterAuthRetryConflict?: boolean
+    },
   ) {
     super(message)
     this.name = 'ApiError'
     this.code = code
     this.fields = options?.fields
     this.status = options?.status
+    this.afterAuthRetryConflict = options?.afterAuthRetryConflict
   }
 
   static fromEnvelope<T>(

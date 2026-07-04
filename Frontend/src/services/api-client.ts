@@ -4,6 +4,7 @@ import axios, {
   type InternalAxiosRequestConfig,
 } from 'axios'
 import type { ApiEnvelope } from '../types/api'
+import { isAdminIdempotentConflictCode } from '../constants/admin-idempotent-conflict'
 import { ApiError } from './api-error'
 
 const baseURL = import.meta.env.VITE_API_URL
@@ -88,22 +89,51 @@ function isApiEnvelope(value: unknown): value is ApiEnvelope<unknown> {
   )
 }
 
-function normalizeAxiosError(error: AxiosError<ApiEnvelope<unknown>>): ApiError {
+function normalizeAxiosError(
+  error: AxiosError<ApiEnvelope<unknown>>,
+  options?: { afterAuthRetryConflict?: boolean },
+): ApiError {
   const responseData = error.response?.data
 
   if (responseData && isApiEnvelope(responseData) && !responseData.success) {
-    return ApiError.fromEnvelope(responseData, error.response?.status)
+    const apiError = ApiError.fromEnvelope(responseData, error.response?.status)
+    if (options?.afterAuthRetryConflict) {
+      return new ApiError(apiError.message, apiError.code, {
+        fields: apiError.fields,
+        status: apiError.status,
+        afterAuthRetryConflict: true,
+      })
+    }
+    return apiError
   }
 
   if (error.message) {
     return new ApiError(error.message, 'NETWORK_ERROR', {
       status: error.response?.status,
+      afterAuthRetryConflict: options?.afterAuthRetryConflict,
     })
   }
 
   return new ApiError('Request failed', 'NETWORK_ERROR', {
     status: error.response?.status,
+    afterAuthRetryConflict: options?.afterAuthRetryConflict,
   })
+}
+
+function isPostAuthIdempotentConflict(
+  config: RequestConfig,
+  error: AxiosError<ApiEnvelope<unknown>>,
+): boolean {
+  if (!config._authRetry || error.response?.status !== 409) {
+    return false
+  }
+
+  const responseData = error.response.data
+  if (!responseData || !isApiEnvelope(responseData) || responseData.success) {
+    return false
+  }
+
+  return isAdminIdempotentConflictCode(responseData.error.code)
 }
 
 function flushRefreshQueue(error?: unknown) {
@@ -228,6 +258,10 @@ apiClient.interceptors.response.use(
       } catch (refreshError) {
         throw normalizeAxiosError(refreshError as AxiosError<ApiEnvelope<unknown>>)
       }
+    }
+
+    if (isPostAuthIdempotentConflict(config, error)) {
+      throw normalizeAxiosError(error, { afterAuthRetryConflict: true })
     }
 
     throw normalizeAxiosError(error)

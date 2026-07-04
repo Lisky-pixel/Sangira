@@ -1,11 +1,14 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import {
+  ADMIN_USER_ACTION,
   ADMIN_USER_LIST_ROLE_FILTER,
   ADMIN_USER_LIST_STATUS_FILTER,
   ADMIN_USERS_PAGE,
+  type AdminUserAction,
   type AdminUserListRoleFilter,
   type AdminUserListStatusFilter,
 } from '../../constants/admin-users'
+import { resolveAdminUserIdempotentConflict } from '../../lib/admin-idempotent-conflict'
 import { adminUserDetailToListItem } from '../../lib/admin-user-list'
 import { toast } from '../../lib/toast'
 import { adminUsersContent } from '../../placeholder/admin-users-content'
@@ -53,6 +56,7 @@ export function AdminUsersPage() {
   const [panelDetail, setPanelDetail] = useState<AdminUserDetail | null>(null)
   const [activeAction, setActiveAction] = useState<ActiveAction>(null)
   const [submitting, setSubmitting] = useState(false)
+  const inFlightRef = useRef(false)
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -111,10 +115,43 @@ export function AdminUsersPage() {
     toast.error(adminUsersContent.toast.actionError)
   }
 
+  const handleIdempotentConflict = async (
+    error: unknown,
+    userId: string,
+    intent: AdminUserAction,
+    successMessage: string,
+  ): Promise<boolean> => {
+    const outcome = await resolveAdminUserIdempotentConflict(error, {
+      userId,
+      intent,
+    })
+
+    if (outcome.kind === 'unhandled') {
+      return false
+    }
+
+    if (outcome.kind === 'success') {
+      updateUserInList(outcome.value)
+      toast.success(successMessage)
+      setActiveAction(null)
+      return true
+    }
+
+    handleActionError(error)
+    return true
+  }
+
   const runAction = async (
+    userId: string,
+    intent: AdminUserAction,
     action: () => Promise<{ user: AdminUserDetail }>,
     successMessage: string,
   ) => {
+    if (inFlightRef.current) {
+      return
+    }
+
+    inFlightRef.current = true
     setSubmitting(true)
     try {
       const result = await action()
@@ -122,13 +159,27 @@ export function AdminUsersPage() {
       toast.success(successMessage)
       setActiveAction(null)
     } catch (error) {
-      handleActionError(error)
+      const handled = await handleIdempotentConflict(
+        error,
+        userId,
+        intent,
+        successMessage,
+      )
+      if (!handled) {
+        handleActionError(error)
+      }
     } finally {
+      inFlightRef.current = false
       setSubmitting(false)
     }
   }
 
   const handleUnflag = async (user: AdminUserListItem) => {
+    if (inFlightRef.current) {
+      return
+    }
+
+    inFlightRef.current = true
     setSubmitting(true)
     try {
       const result = await adminPortalService.unflagUser(user.id)
@@ -137,6 +188,7 @@ export function AdminUsersPage() {
     } catch (error) {
       handleActionError(error)
     } finally {
+      inFlightRef.current = false
       setSubmitting(false)
     }
   }
@@ -223,6 +275,8 @@ export function AdminUsersPage() {
           submitting={submitting}
           onSubmit={(payload) =>
             void runAction(
+              activeUser.id,
+              ADMIN_USER_ACTION.FLAG,
               () => adminPortalService.flagUser(activeUser.id, payload),
               adminUsersContent.toast.flagged(activeUser.organisationName),
             )
@@ -240,6 +294,8 @@ export function AdminUsersPage() {
           submitting={submitting}
           onSubmit={(payload) =>
             void runAction(
+              activeUser.id,
+              ADMIN_USER_ACTION.SUSPEND,
               () => adminPortalService.suspendUser(activeUser.id, payload),
               adminUsersContent.toast.suspended(activeUser.organisationName),
             )
@@ -257,6 +313,8 @@ export function AdminUsersPage() {
           submitting={submitting}
           onSubmit={() =>
             void runAction(
+              activeUser.id,
+              ADMIN_USER_ACTION.REACTIVATE,
               () => adminPortalService.reactivateUser(activeUser.id),
               adminUsersContent.toast.reactivated(activeUser.organisationName),
             )
@@ -274,6 +332,8 @@ export function AdminUsersPage() {
           submitting={submitting}
           onSubmit={(payload) =>
             void runAction(
+              activeUser.id,
+              ADMIN_USER_ACTION.REVOKE_VERIFICATION,
               () =>
                 adminPortalService.revokeUserVerification(
                   activeUser.id,
@@ -295,6 +355,8 @@ export function AdminUsersPage() {
           submitting={submitting}
           onSubmit={() =>
             void runAction(
+              activeUser.id,
+              ADMIN_USER_ACTION.RESTORE_VERIFICATION,
               () => adminPortalService.restoreUserVerification(activeUser.id),
               adminUsersContent.toast.restored(activeUser.organisationName),
             )

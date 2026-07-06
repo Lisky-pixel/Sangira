@@ -1,10 +1,8 @@
-import { Link } from 'react-router'
 import { SUPPORT_MAILTO_HREF } from '../../constants/support'
 import { headerMinimalContent } from '../../placeholder/register-content'
 import { pendingVerificationContent } from '../../placeholder/pending-verification-content'
-import { ROUTES } from '../../routes/paths'
 import { cn } from '../../lib/utils'
-import { SangiraLogo } from '../ui/sangira-logo'
+import { SangiraAuthLogoLink } from '../ui/sangira-auth-logo-link'
 
 const supportLinkClassName =
   'text-body hover:text-primary text-sm transition-colors'
@@ -25,9 +23,7 @@ export function HeaderMinimal({
   return (
     <header className={cn('border-b border-border bg-cream', className)}>
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8">
-        <Link to={ROUTES.HOME} className="inline-flex shrink-0 items-center">
-          <SangiraLogo size="nav" />
-        </Link>
+        <SangiraAuthLogoLink />
 
         {variant === 'authed' ? (
           <div className="flex shrink-0 items-center gap-4 sm:gap-6">

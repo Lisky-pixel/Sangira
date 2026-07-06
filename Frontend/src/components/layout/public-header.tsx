@@ -1,12 +1,11 @@
 import * as Dialog from '@radix-ui/react-dialog'
 import { Menu, X } from 'lucide-react'
 import { useState } from 'react'
-import { Link } from 'react-router'
 import { landingHeaderContent } from '../../placeholder/landing-content'
 import { LANDING_ANCHORS, ROUTES } from '../../routes/paths'
 import { cn } from '../../lib/utils'
 import { ButtonLink } from '../ui/button'
-import { SangiraLogo } from '../ui/sangira-logo'
+import { SangiraLogoLink } from '../ui/sangira-logo-link'
 import { HeaderZigzagBorder } from './header-zigzag-border'
 
 type PublicHeaderProps = {
@@ -80,9 +79,7 @@ export function PublicHeader({ className }: PublicHeaderProps) {
   return (
     <header className={cn('relative bg-white', className)}>
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8">
-        <Link to={ROUTES.HOME} className="inline-flex shrink-0 items-center">
-          <SangiraLogo size="nav" />
-        </Link>
+        <SangiraLogoLink />
 
         <nav aria-label="Main" className="hidden flex-1 justify-center lg:flex">
           <NavLinks />

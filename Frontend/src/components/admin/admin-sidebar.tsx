@@ -14,8 +14,9 @@ import { useAuth } from '../../auth'
 import { useAdminPendingCount } from '../../hooks/use-admin-pending-count'
 import { useAdminLogout } from '../../hooks/use-admin-logout'
 import { getOrgInitials } from '../../lib/org-initials'
+import { ADMIN_ROLE } from '../../constants/portal-roles'
 import { cn } from '../../lib/utils'
-import { SangiraLogo } from '../ui/sangira-logo'
+import { SangiraPortalLogoLink } from '../ui/sangira-portal-logo-link'
 import {
   ADMIN_NAV_ROUTES,
   adminPortalContent,
@@ -38,7 +39,7 @@ function isNavActive(pathname: string, to: string) {
 function AdminLockup({ className }: { className?: string }) {
   return (
     <div className={cn('flex items-center gap-2', className)}>
-      <SangiraLogo size="nav" />
+      <SangiraPortalLogoLink role={ADMIN_ROLE} />
       <span className="bg-sand text-body rounded-full px-2 py-0.5 text-[10px] font-semibold tracking-wide uppercase">
         {adminPortalContent.lockup.badge}
       </span>

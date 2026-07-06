@@ -4,7 +4,7 @@ import { FormProvider, useForm } from 'react-hook-form'
 import { Link, useNavigate } from 'react-router'
 import { PasswordField, TextField } from '../components/form'
 import { HeaderZigzagBorder } from '../components/layout/header-zigzag-border'
-import { SangiraLogo } from '../components/ui/sangira-logo'
+import { SangiraLogoLink } from '../components/ui/sangira-logo-link'
 import { Button } from '../components/ui/button'
 import { RedirectIfAuthed, resolveVerificationRoute, useAuth } from '../auth'
 import {
@@ -172,12 +172,10 @@ export function SignInPage() {
         {/* Mobile collapsed banner */}
         <div className="bg-primary relative lg:hidden">
           <div className="px-4 py-4 sm:px-6">
-            <Link
-              to={ROUTES.HOME}
-              className="inline-flex items-center rounded-lg bg-white px-3 py-2"
-            >
-              <SangiraLogo size="nav" />
-            </Link>
+            <SangiraLogoLink
+              size="nav"
+              linkClassName="rounded-lg bg-white px-3 py-2"
+            />
           </div>
           <HeaderZigzagBorder className="text-primary/90 absolute inset-x-0 bottom-0 h-3" />
         </div>
@@ -190,9 +188,10 @@ export function SignInPage() {
             </div>
             <div className="relative flex h-full items-center justify-center px-10">
               <div className="max-w-md text-center">
-                <div className="inline-flex rounded-2xl bg-white px-6 py-4">
-                  <SangiraLogo size="xl" />
-                </div>
+                <SangiraLogoLink
+                  size="xl"
+                  linkClassName="rounded-2xl bg-white px-6 py-4"
+                />
                 <p className="mt-3 text-base text-white/90">
                   Verified food redistribution for Kigali
                 </p>

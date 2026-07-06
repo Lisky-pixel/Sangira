@@ -3,8 +3,9 @@ import { Menu, X } from 'lucide-react'
 import { useState } from 'react'
 import { Outlet } from 'react-router'
 import { useAdminSessionRefresh } from '../../hooks/use-admin-session-refresh'
+import { ADMIN_ROLE } from '../../constants/portal-roles'
 import { adminPortalContent } from '../../placeholder/admin-portal-content'
-import { SangiraLogo } from '../ui/sangira-logo'
+import { SangiraPortalLogoLink } from '../ui/sangira-portal-logo-link'
 import { AdminVerificationProvider } from '../../realtime/admin-verification-provider'
 import { AdminPlatformSettingsProvider } from '../../realtime/admin-platform-settings-provider'
 import { AdminSidebar } from './admin-sidebar'
@@ -57,7 +58,7 @@ export function AdminPortalLayout() {
             </Dialog.Portal>
           </Dialog.Root>
           <div className="flex items-center gap-2">
-            <SangiraLogo size="nav" />
+            <SangiraPortalLogoLink role={ADMIN_ROLE} />
             <span className="bg-sand text-body rounded-full px-2 py-0.5 text-[10px] font-semibold tracking-wide uppercase">
               {adminPortalContent.lockup.badge}
             </span>

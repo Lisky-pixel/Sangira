@@ -15,6 +15,7 @@ import type { AuthSession, AuthState, AuthUser } from './types'
 import type { AccountStatus } from '../constants/account-status'
 import type { VerificationStatus } from '../constants/verification-status'
 import { AuthLoading } from './guards/auth-loading'
+import { toast } from '../lib/toast'
 
 type AuthProviderProps = {
   children: ReactNode
@@ -136,6 +137,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   useEffect(() => {
     setAuthFailureHandler(() => {
+      const wasAuthed = state.status === 'authed'
       clearLocalSession()
       const isAdminArea =
         window.location.pathname.startsWith('/admin') &&
@@ -143,12 +145,15 @@ export function AuthProvider({ children }: AuthProviderProps) {
       navigate(isAdminArea ? ROUTES.ADMIN_LOGIN : ROUTES.SIGN_IN, {
         replace: true,
       })
+      if (wasAuthed) {
+        toast.info('Your session has expired. Please sign in again.')
+      }
     })
 
     return () => {
       setAuthFailureHandler(null)
     }
-  }, [clearLocalSession, navigate])
+  }, [clearLocalSession, navigate, state.status])
 
   const value = useMemo<AuthContextValue>(
     () => ({

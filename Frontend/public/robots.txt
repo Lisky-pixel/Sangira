@@ -1,0 +1,13 @@
+User-agent: *
+Allow: /
+Disallow: /donor/
+Disallow: /ngo/
+Disallow: /admin/
+Disallow: /register/details
+Disallow: /register/documents
+Disallow: /register/pending
+Disallow: /register/rejected
+Disallow: /verified
+Disallow: /transfers/
+
+Sitemap: https://gusangira.com/sitemap.xml
